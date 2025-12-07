@@ -6,73 +6,54 @@
 /*   By: tafujise <tafujise@student.42.jp>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/28 20:40:00 by tafujise          #+#    #+#             */
-/*   Updated: 2025/11/29 12:17:12 by tafujise         ###   ########.fr       */
+/*   Updated: 2025/12/08 07:14:36 by tafujise         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/pipex.h"
 
+void	free_cmd_set(t_cmd *cmd_set, int cmd_sum);
+
 void	free_ctx(t_ctx *ctx)
 {
 	if (ctx != NULL)
 	{
-		if (ctx->cmds != NULL)
-			free_cmds(&ctx->cmds);
-		if (ctx->pids != NULL)
-			free_pids(&ctx->pids);
-		if (ctx->path != NULL)
-			free_path(&ctx->path);
+		if (ctx->cmd_set != NULL)
+			free_cmd_set(ctx->cmd_set, ctx->cmd_sum);
 	}
 }
 
-void	free_cmds(char ****cmds)
+void	free_cmd_set(t_cmd *cmd_set, int cmd_sum)
 {
 	int	i;
 	int	j;
 
-	if (*cmds == NULL)
+	if (cmd_set == NULL)
 		return ;
 	i = 0;
-	while ((*cmds)[i] != NULL)
+	while (i < cmd_sum)
 	{
 		j = 0;
-		while ((*cmds)[i][j] != NULL)
+		while (cmd_set[i].cmd[j] != NULL)
 		{
-			free((*cmds)[i][j]);
+			free(cmd_set[i].cmd[j]);
 			j++;
 		}
-		free((*cmds)[i]);
+		free(cmd_set[i].cmd);
 		i++;
 	}
-	free(*cmds);
+	free(cmd_set);
 }
 
-void	free_pids(pid_t **pids)
-{
-	if (*pids == NULL)
-		return ;
-	free(*pids);
-}
-
-void	free_path(char ***path)
+void	free_pathset(char ***path_set)
 {
 	int	i;
 
-	if (*path == NULL)
-		return ;
 	i = 0;
-	while ((*path)[i] != NULL)
+	while ((*path_set)[i] != NULL)
 	{
-		free((*path)[i]);
+		free((*path_set)[i]);
 		i++;
 	}
-	free(*path);
-}
-
-void	close_files(int fd1, int fd2)
-{
-	if (fd1 != -1)
-		close(fd1);
-	if (fd2 != -1)
-		close(fd2);
+	free(*path_set);
 }

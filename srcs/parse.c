@@ -6,7 +6,7 @@
 /*   By: tafujise <tafujise@student.42.jp>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/28 14:50:42 by tafujise          #+#    #+#             */
-/*   Updated: 2025/11/30 16:17:02 by tafujise         ###   ########.fr       */
+/*   Updated: 2025/12/08 06:56:16 by tafujise         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,63 +14,51 @@
 
 int	parse_args(int argc, char **argv, char **envp, t_ctx *ctx)
 {
-	if (argc != 5)
-		return (ft_putstr_fd("Usage: ./pipex infile cmd1 cmd2 outfile\n", 2),
-			ERROR);
-	ctx->files.input_file = argv[1];
-	ctx->files.output_file = argv[4];
-	ctx->cmds = malloc(sizeof(char **) * 3);
-	if (ctx->cmds == NULL)
+	int	i;
+
+	if (argc < 5)
+		return (ft_putstr_fd("Usage: ./pipex infile cmd1 cmd2 \
+				... cmdn outfile\n", 2), ERROR);
+	ctx->input_file = argv[1];
+	ctx->output_file = argv[argc - 1];
+	ctx->cmd_sum = (argc - 1) - 2;
+	ctx->cmd_set = malloc(sizeof(t_cmd) * (ctx->cmd_sum));
+	if (ctx->cmd_set == NULL)
 		return (perror("malloc"), ERROR);
-	ctx->cmds[0] = ft_split(argv[2], ' ');
-	if (ctx->cmds[0] == NULL)
-		return (perror("split"), ERROR);
-	ctx->cmds[1] = ft_split(argv[3], ' ');
-	if (ctx->cmds[1] == NULL)
-		return (perror("split"), ERROR);
-	ctx->cmds[2] = NULL;
+	i = 0;
+	while (i < ctx->cmd_sum)
+	{
+		ctx->cmd_set[i].cmd = ft_split(argv[i + 2], ' ');
+		if (ctx->cmd_set[i].cmd == NULL)
+			return (perror("split"), ERROR);
+		i++;
+	}
 	ctx->envp = envp;
-	if (parse_path(ctx) == ERROR)
-		return (ERROR);
 	return (SUCCESS);
 }
 
-int	parse_path(t_ctx *ctx)
+char	**parse_path(char **envp)
 {
 	int		i;
-	char	*path;
+	char	*path_base;
+	char	**path;
 
+	if ((envp == NULL) | (*envp == NULL))
+		return (NULL);
 	i = 0;
-	while (ctx->envp[i] != NULL)
+	while (envp[i] != NULL)
 	{
-		if (ft_strncmp(ctx->envp[i], "PATH=", 5) == 0)
+		if (ft_strncmp(envp[i], "PATH=", 5) == 0)
 		{
-			path = ctx->envp[i] + 5;
+			path_base = envp[i] + 5;
 			break ;
 		}
 		i++;
 	}
-	if (ctx->envp[i] == NULL)
-		return (ft_putstr_fd("Error: envp is NULL\n", 2), ERROR);
-	ctx->path = ft_split(path, ':');
-	if (ctx->path == NULL)
-		return (perror("split"), ERROR);
-	return (SUCCESS);
-}
-
-int	open_files(t_files *files)
-{
-	files->input_fd = open(files->input_file, O_RDONLY);
-	if (files->input_fd == -1)
-	{
-		perror(files->input_file);
-		files->input_fd = open("/dev/null", O_RDONLY);
-		if (files->input_fd == -1)
-			return (ERROR);
-	}
-	files->output_fd = open(files->output_file,
-			O_WRONLY | O_TRUNC | O_CREAT, 0644);
-	if (files->output_fd == -1)
-		perror(files->output_file);
-	return (SUCCESS);
+	if (envp[i] == NULL)
+		return (ft_putstr_fd("Error: envp is NULL\n", 2), NULL);
+	path = ft_split(path_base, ':');
+	if (path == NULL)
+		return (perror("split"), NULL);
+	return (path);
 }

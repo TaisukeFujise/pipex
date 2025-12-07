@@ -6,7 +6,7 @@
 #    By: tafujise <tafujise@student.42.jp>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/10/30 12:42:52 by tafujise          #+#    #+#              #
-#    Updated: 2025/11/30 00:35:53 by tafujise         ###   ########.fr        #
+#    Updated: 2025/12/08 06:00:22 by tafujise         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -18,6 +18,8 @@ SRCS:=main.c\
 	pipeline.c\
 	free.c\
 	utils.c\
+	wait.c\
+	spawn.c\
 
 HEADDIR:=includes
 HEADERS:=$(HEADDIR)/pipex.h
@@ -37,8 +39,9 @@ DEBUG_FLAGS:=-g -O0
 
 all:$(NAME)
 
-$(LIBFT):
+$(LIBFT): FORCE
 	make -C $(LIBFT_DIR)
+FORCE:
 
 $(NAME): $(OBJS) $(LIBFT)
 	$(CC) -o $(NAME) $(OBJS) $(LIBFT)
