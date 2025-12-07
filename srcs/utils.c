@@ -6,7 +6,7 @@
 /*   By: tafujise <tafujise@student.42.jp>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/30 00:35:09 by tafujise          #+#    #+#             */
-/*   Updated: 2025/11/30 17:03:54 by tafujise         ###   ########.fr       */
+/*   Updated: 2025/12/08 06:48:46 by tafujise         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,18 +51,12 @@ int	apply_redirect(int input_fd, int output_fd)
 	if (input_fd != -1 && input_fd != STDIN_FILENO)
 	{
 		if (dup2(input_fd, STDIN_FILENO) != STDIN_FILENO)
-		{
-			perror("dup2(stdin)");
-			return (ERROR);
-		}
+			return (perror("dup2(stdin)"), ERROR);
 	}
 	if (output_fd != -1 && output_fd != STDOUT_FILENO)
 	{
 		if (dup2(output_fd, STDOUT_FILENO) != STDOUT_FILENO)
-		{
-			perror("dup2(stdout)");
-			return (ERROR);
-		}
+			return (perror("dup2(stdout)"), ERROR);
 	}
 	return (SUCCESS);
 }
